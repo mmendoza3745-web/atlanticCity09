@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlantic City · Casino Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       ATLANTIC CITY · Casino Theme
+       Paleta: terciopelo verde · caoba · oro neón · marfil
+    ============================================================ */
+    :root {
+      /* Fondos — madera oscura y terciopelo */
+      --bg:        #0d1a0f;   /* negro verdoso profundo */
+      --bg-deep:   #080f09;   /* casi negro */
+      --surface:   #122016;   /* verde oscuro superficie */
+      --surface-2: #183020;   /* verde terciopelo medio */
+      --surface-3: #1e3a27;   /* verde terciopelo claro */
+      /* Bordes y texto */
+      --border:    #2a4a30;
+      --border-gold: rgba(212,175,55,.35);
+      --text:      #f0ead8;   /* marfil cálido */
+      --text-dim:  #b8c9a8;   /* verde grisáceo */
+      --text-faint:#6b8a6e;
+      /* Colores de acento */
+      --gold:      #d4af37;
+      --gold-soft: #f0cc5a;
+      --gold-glow: rgba(212,175,55,.55);
+      --red:       #c0392b;
+      --red-soft:  #e05252;
+      --green:     #27ae60;
+      --green-soft:#3ec878;
+      --amber:     #c67c1e;
+      --amber-soft:#e8a83c;
+      --ruby:      #9b2335;
+      --ruby-soft: #c43550;
+      --teal:      #0e7f6b;
+      --teal-soft: #18b89c;
+      --danger:    #e05252;
+      --success:   #27ae60;
+      --radius:    10px;
+      --shadow:    0 20px 50px -15px rgba(0,0,0,.8);
+      --shadow-gold: 0 0 24px rgba(212,175,55,.25);
+      /* Tipografía */
+      --font-display:'Cinzel', serif;
+      --font-body:   'EB Garamond', 'Georgia', serif;
+      --font-mono:   'JetBrains Mono', monospace;
+    }
+
+    /* ── Reset y base ────────────────────────────────────────── */
+    *{box-sizing:border-box}html,body{margin:0;padding:0}
+    body{
+      background:
+        radial-gradient(ellipse 900px 500px at 80% -10%, rgba(212,175,55,.07), transparent 65%),
+        radial-gradient(ellipse 700px 600px at -5% 110%,  rgba(39,174,96,.06),  transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,.008) 0px, rgba(255,255,255,.008) 1px, transparent 1px, transparent 60px),
+        var(--bg);
+      color:var(--text);font-family:var(--font-body);font-size:15px;min-height:100vh;
+    }
+    h1,h2,h3,.display{font-family:var(--font-display);font-weight:600;letter-spacing:.6px}
+    a{color:inherit}button{font-family:inherit;cursor:pointer}
+    ::selection{background:rgba(212,175,55,.40)}
+    ::-webkit-scrollbar{width:8px;height:8px}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--gold),var(--amber));border-radius:20px}
+    ::-webkit-scrollbar-track{background:var(--bg-deep)}
+    /* ── Pantallas de auth ───────────────────────────────────── */
+    #login-screen,#register-screen,#register-success-screen{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+      background:
+        radial-gradient(ellipse 600px 400px at 50% -5%, rgba(212,175,55,.14), transparent 60%),
+        radial-gradient(ellipse 500px 600px at 20% 100%, rgba(39,174,96,.09), transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4af37' fill-opacity='0.025'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"),
+        var(--bg-deep);
+    }
+    .login-card{
+      width:100%;max-width:430px;
+      background:linear-gradient(160deg, #162a1a 0%, #0f1e12 100%);
+      border:1px solid var(--border-gold);
+      border-radius:6px;padding:44px 40px 36px;
+      box-shadow: var(--shadow), var(--shadow-gold), inset 0 1px 0 rgba(212,175,55,.15);
+      position:relative;overflow:hidden;
+    }
+    /* Ornamento superior: doble línea dorada */
+    .login-card::before{
+      content:"";position:absolute;inset:0 0 auto 0;height:4px;
+      background:linear-gradient(90deg,transparent,var(--gold) 25%,var(--gold-soft) 50%,var(--gold) 75%,transparent);
+    }
+    .login-card::after{
+      content:"";position:absolute;top:5px;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(212,175,55,.4) 30%,rgba(212,175,55,.4) 70%,transparent);
+    }
+    /* Decoración de esquinas */
+    .login-card .corner{position:absolute;width:32px;height:32px;opacity:.4}
+    .login-card .corner-tl{top:12px;left:12px;border-top:2px solid var(--gold);border-left:2px solid var(--gold)}
+    .login-card .corner-tr{top:12px;right:12px;border-top:2px solid var(--gold);border-right:2px solid var(--gold)}
+    .login-card .corner-bl{bottom:12px;left:12px;border-bottom:2px solid var(--gold);border-left:2px solid var(--gold)}
+    .login-card .corner-br{bottom:12px;right:12px;border-bottom:2px solid var(--gold);border-right:2px solid var(--gold)}
+    .brand{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+    .chip-mark{width:38px;height:38px;flex:none;filter:drop-shadow(0 0 8px rgba(212,175,55,.6))}
+    .brand-word{
+      font-family:var(--font-display);font-size:24px;font-weight:700;
+      letter-spacing:2px;text-transform:uppercase;
+      background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .brand-sub{
+      color:var(--text-faint);font-size:11px;margin:2px 0 28px;
+      letter-spacing:2.5px;text-transform:uppercase;
+      font-family:var(--font-display);font-weight:500;
+      border-top:1px solid rgba(212,175,55,.2);padding-top:10px;
+    }
+    .field{margin-bottom:16px}
+    .field label{
+      display:block;font-size:11px;color:var(--gold);
+      margin-bottom:7px;letter-spacing:1.8px;text-transform:uppercase;
+      font-family:var(--font-display);font-weight:500;
+    }
+    .field input,.field select{
+      width:100%;background:rgba(8,15,9,.75);
+      border:1px solid rgba(212,175,55,.25);
+      color:var(--text);padding:11px 14px;border-radius:4px;
+      font-size:15px;font-family:var(--font-body);outline:none;
+      transition:border-color .2s,box-shadow .2s;
+    }
+    .field input:focus,.field select:focus{
+      border-color:var(--gold);
+      box-shadow:0 0 0 3px rgba(212,175,55,.12),inset 0 1px 0 rgba(212,175,55,.08);
+    }
+    .field input::placeholder{color:var(--text-faint);font-style:italic}
+    .role-toggle{display:flex;gap:6px;margin-bottom:22px}
+    .role-btn{
+      flex:1;background:rgba(8,15,9,.8);
+      border:1px solid rgba(212,175,55,.2);
+      color:var(--text-faint);padding:10px 6px;border-radius:4px;
+      font-size:12px;font-weight:600;text-align:center;
+      font-family:var(--font-display);letter-spacing:.8px;text-transform:uppercase;
+      transition:all .18s;
+    }
+    .role-btn:hover{border-color:rgba(212,175,55,.5);color:var(--text-dim)}
+    .role-btn.active{
+      border-color:var(--gold);color:#1a1005;
+      background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+      box-shadow:0 4px 14px rgba(212,175,55,.35);
+    }
+    .btn-primary{
+      width:100%;
+      background:linear-gradient(180deg,var(--gold-soft) 0%,var(--gold) 55%,#b8922a 100%);
+      color:#1a1005;border:none;padding:14px;border-radius:4px;
+      font-weight:700;font-size:13px;cursor:pointer;
+      letter-spacing:2.5px;text-transform:uppercase;
+      font-family:var(--font-display);
+      box-shadow:0 6px 22px rgba(212,175,55,.4),inset 0 1px 0 rgba(255,255,255,.25);
+      transition:all .18s;
+    }
+    .btn-primary:hover{filter:brightness(1.08);box-shadow:0 8px 28px rgba(212,175,55,.55)}
+    .btn-primary:active{transform:translateY(1px);filter:brightness(.98)}
+    .login-note{
+      font-size:12px;color:var(--text-faint);text-align:center;
+      margin-top:14px;line-height:1.6;font-style:italic;
+    }
+    .login-note b{color:var(--text-dim);font-style:normal}
+    .login-hint{
+      font-size:11px;color:rgba(212,175,55,.7);
+      background:rgba(212,175,55,.07);
+      border:1px solid rgba(212,175,55,.2);
+      border-radius:4px;padding:10px 12px;margin-bottom:18px;line-height:1.65;
+    }
+    .login-hint b{color:var(--gold-soft);font-style:normal}
+    .flow-prompt{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      flex-wrap:wrap;
+      background:rgba(212,175,55,.06);
+      border:1px solid var(--border-gold);
+      border-radius:var(--radius);padding:16px 18px;margin-top:18px;
+    }
+    .flow-prompt p{margin:0;font-size:14px;color:var(--text-dim);font-style:italic}
+    .flow-prompt .fp-actions{display:flex;gap:10px;flex:none}
+    /* ── App Shell ───────────────────────────────────────────── */
+    #app-shell{display:none;min-height:100vh}
+    .shell{display:flex;min-height:100vh}
+
+    /* ── Sidebar ─────────────────────────────────────────────── */
+    .sidebar{
+      width:278px;flex:none;
+      background:linear-gradient(180deg,#0b1a0d 0%,#0a180c 100%);
+      border-right:1px solid rgba(212,175,55,.18);
+      padding:20px 12px 28px;
+      display:flex;flex-direction:column;gap:0;
+      position:sticky;top:0;height:100vh;overflow-y:auto;
+    }
+    .sidebar-brand{
+      display:flex;align-items:center;gap:10px;
+      padding:4px 10px 16px;
+      border-bottom:1px solid rgba(212,175,55,.18);
+      margin-bottom:6px;
+    }
+    .sidebar-brand .chip-mark{width:28px;height:28px;filter:drop-shadow(0 0 5px rgba(212,175,55,.5))}
+    .sidebar-brand-text{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;
+      background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .sidebar-brand-text small{
+      display:block;font-family:var(--font-body);
+      -webkit-text-fill-color:var(--text-faint);color:var(--text-faint);
+      font-size:9.5px;font-weight:400;
+      text-transform:uppercase;letter-spacing:1.2px;margin-top:2px;
+    }
+    .zone{margin-bottom:6px}
+    .zone-label{
+      font-size:9px;text-transform:uppercase;letter-spacing:2px;font-weight:700;
+      padding:0 12px;margin:18px 0 6px;color:var(--zone-color);
+      display:flex;align-items:center;gap:7px;font-family:var(--font-display);
+    }
+    .zone-label::before{content:"";width:12px;height:1px;background:var(--zone-color);flex:none;opacity:.8}
+    .zone-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--zone-color),transparent);opacity:.3}
+    .nav-item{
+      display:flex;align-items:center;gap:10px;
+      padding:9px 12px;border-radius:4px;
+      color:var(--text-faint);font-size:13.5px;font-weight:400;
+      border-left:2px solid transparent;margin-bottom:1px;
+      transition:background .15s,color .15s,border-color .15s;
+      font-family:var(--font-body);
+    }
+    .nav-item svg{flex:none;opacity:.7;transition:opacity .15s}
+    .nav-item:hover{background:rgba(212,175,55,.07);color:var(--text-dim);border-left-color:rgba(212,175,55,.3)}
+    .nav-item:hover svg{opacity:1}
+    .nav-item.active{
+      background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.04));
+      color:var(--gold-soft);border-left-color:var(--gold);font-weight:600;
+    }
+    .nav-item.active svg{opacity:1}
+    .zone[data-zone="seguridad"]{--zone-color:#5a9fb5}
+    .zone[data-zone="crm"]{--zone-color:var(--ruby-soft)}
+    .zone[data-zone="comercial"]{--zone-color:var(--green-soft)}
+    .zone[data-zone="marketing"]{--zone-color:var(--amber-soft)}
+    .zone[data-zone="reporteria"]{--zone-color:#9a7bc8}
+    .zone[data-zone="cliente"]{--zone-color:var(--green-soft);display:none}
+    body.role-cliente .zone:not([data-zone="cliente"]){display:none}
+    body.role-cliente .zone[data-zone="cliente"]{display:block}
+    /* ── Topbar ──────────────────────────────────────────────── */
+    .main{flex:1;min-width:0;display:flex;flex-direction:column}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:13px 28px;
+      border-bottom:1px solid rgba(212,175,55,.14);
+      position:sticky;top:0;
+      background:rgba(11,24,13,.9);
+      backdrop-filter:blur(10px);
+      z-index:20;
+    }
+    .topbar-title{
+      font-size:17px;font-family:var(--font-display);
+      font-weight:600;letter-spacing:.8px;
+      background:linear-gradient(180deg,var(--text),var(--text-dim));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .topbar-title .rf{
+      font-family:var(--font-mono);font-size:10px;color:var(--text-faint);
+      font-weight:500;margin-left:10px;
+      border:1px solid rgba(212,175,55,.2);
+      padding:2px 7px;border-radius:20px;
+      -webkit-text-fill-color:var(--text-faint);
+    }
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .user-chip{
+      display:flex;align-items:center;gap:9px;
+      background:rgba(212,175,55,.08);
+      border:1px solid rgba(212,175,55,.22);
+      padding:5px 12px 5px 5px;border-radius:30px;
+    }
+    .user-avatar{
+      width:28px;height:28px;border-radius:50%;
+      background:linear-gradient(135deg,var(--gold-soft),var(--amber));
+      display:flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:700;color:#1a1005;
+      font-family:var(--font-display);
+    }
+    .user-chip .u-name{font-size:12.5px;font-weight:600;color:var(--text)}
+    .user-chip .u-role{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;font-family:var(--font-display)}
+    .icon-btn{
+      background:rgba(212,175,55,.07);
+      border:1px solid rgba(212,175,55,.2);
+      color:var(--text-faint);width:34px;height:34px;border-radius:4px;
+      cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:all .15s;
+    }
+    .icon-btn:hover{color:var(--gold);border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.12)}
+    /* ── Contenido y vistas ──────────────────────────────────── */
+    .content{padding:28px 30px 64px;flex:1}
+    .view{display:none}.view.active{display:block;animation:fadein .28s ease}
+    @keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+    .view-header{margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid rgba(212,175,55,.12)}
+    .view-header h1{
+      font-size:22px;margin:0 0 5px;
+      font-family:var(--font-display);letter-spacing:1px;
+      background:linear-gradient(180deg,var(--gold-soft),var(--gold));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .view-header p{margin:0;color:var(--text-faint);font-size:14px;max-width:680px;line-height:1.65;font-style:italic}
+    /* ── Cards ───────────────────────────────────────────────── */
+    .card{
+      background:linear-gradient(155deg,var(--surface) 0%,var(--surface-2) 100%);
+      border:1px solid rgba(212,175,55,.16);
+      border-radius:6px;padding:20px 22px;
+      box-shadow:0 8px 24px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .card::before{
+      content:"";position:absolute;inset:0;border-radius:6px;
+      background:linear-gradient(135deg,rgba(212,175,55,.04) 0%,transparent 60%);
+      pointer-events:none;
+    }
+    .grid{display:grid;gap:16px}
+    .grid-4{grid-template-columns:repeat(4,1fr)}
+    .grid-3{grid-template-columns:repeat(3,1fr)}
+    .grid-2{grid-template-columns:2fr 1fr}
+    @media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+    /* ── Toolbar y controles ─────────────────────────────────── */
+    .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+    .search-input{
+      flex:1;min-width:200px;
+      background:rgba(8,15,9,.7);border:1px solid rgba(212,175,55,.2);
+      color:var(--text);padding:9px 14px;border-radius:4px;
+      font-size:14px;outline:none;font-family:var(--font-body);
+    }
+    .search-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.10)}
+    .search-input::placeholder{color:var(--text-faint);font-style:italic}
+    select.filter,.field select{
+      background:rgba(8,15,9,.7);border:1px solid rgba(212,175,55,.2);
+      color:var(--text-dim);padding:9px 10px;border-radius:4px;font-size:13.5px;
+      font-family:var(--font-body);outline:none;
+    }
+    select.filter:focus,.field select:focus{border-color:var(--gold)}
+    /* ── Botones ─────────────────────────────────────────────── */
+    .btn{
+      background:rgba(30,58,39,.8);border:1px solid rgba(212,175,55,.22);
+      color:var(--text-dim);padding:9px 16px;border-radius:4px;
+      font-size:13px;font-weight:600;cursor:pointer;
+      display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+      font-family:var(--font-display);letter-spacing:.5px;
+      transition:all .16s;
+    }
+    .btn:hover{border-color:rgba(212,175,55,.5);color:var(--text);background:rgba(212,175,55,.1)}
+    .btn-gold{
+      background:linear-gradient(180deg,var(--gold-soft) 0%,var(--gold) 55%,#b8922a 100%);
+      color:#1a1005;border:none;
+      box-shadow:0 4px 14px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.2);
+    }
+    .btn-gold:hover{filter:brightness(1.08);box-shadow:0 6px 20px rgba(212,175,55,.45)}
+    .btn-ghost{background:transparent;border-color:rgba(212,175,55,.15)}
+    .btn-sm{padding:6px 10px;font-size:12px}
+    /* ── Tablas ──────────────────────────────────────────────── */
+    table{width:100%;border-collapse:collapse;font-size:13.5px}
+    .table-wrap{
+      background:linear-gradient(180deg,var(--surface),var(--surface-2));
+      border:1px solid rgba(212,175,55,.14);
+      border-radius:6px;overflow:hidden;
+      box-shadow:0 8px 24px rgba(0,0,0,.3);
+    }
+    thead th{
+      text-align:left;padding:12px 16px;
+      background:rgba(212,175,55,.08);
+      color:var(--gold);
+      font-size:10px;text-transform:uppercase;letter-spacing:1.8px;font-weight:700;
+      border-bottom:1px solid rgba(212,175,55,.18);
+      font-family:var(--font-display);
+    }
+    tbody td{padding:11px 16px;border-bottom:1px solid rgba(212,175,55,.07);color:var(--text-dim);vertical-align:middle}
+    tbody tr:last-child td{border-bottom:none}
+    tbody tr:hover{background:rgba(212,175,55,.04)}
+    td.strong,.cell-strong{color:var(--text);font-weight:600}
+    .mono{font-family:var(--font-mono);font-size:12px;color:var(--text-faint)}
+    /* ── Badges ──────────────────────────────────────────────── */
+    .badge{
+      display:inline-flex;align-items:center;gap:5px;
+      padding:3px 10px;border-radius:3px;
+      font-size:10.5px;font-weight:700;letter-spacing:.5px;
+      font-family:var(--font-display);text-transform:uppercase;
+    }
+    .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+    .badge-green{background:rgba(39,174,96,.14);color:var(--green-soft);border:1px solid rgba(39,174,96,.25)}
+    .badge-amber{background:rgba(200,124,30,.14);color:var(--amber-soft);border:1px solid rgba(200,124,30,.25)}
+    .badge-red{background:rgba(192,57,43,.14);color:var(--red-soft);border:1px solid rgba(192,57,43,.25)}
+    .badge-blue{background:rgba(52,120,200,.14);color:#7fa6e8;border:1px solid rgba(52,120,200,.25)}
+    .badge-purple{background:rgba(154,114,192,.16);color:#b89ede;border:1px solid rgba(154,114,192,.25)}
+    .badge-gray{background:rgba(168,182,168,.10);color:var(--text-faint);border:1px solid rgba(168,182,168,.18)}
+    .chip{
+      display:inline-block;background:rgba(212,175,55,.08);
+      border:1px solid rgba(212,175,55,.2);color:var(--text-dim);
+      padding:3px 10px;border-radius:20px;font-size:11px;margin:2px 4px 2px 0;
+    }
+    /* ── KPI Cards ───────────────────────────────────────────── */
+    .kpi{padding:20px 20px 17px}
+    .kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+    .kpi-icon{
+      width:36px;height:36px;border-radius:6px;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 4px 10px rgba(0,0,0,.3);
+    }
+    .kpi-label{
+      font-size:9.5px;color:var(--gold);text-transform:uppercase;
+      letter-spacing:1.6px;font-weight:700;margin-bottom:7px;
+      font-family:var(--font-display);
+    }
+    .kpi-value{
+      font-family:var(--font-display);font-size:26px;font-weight:700;
+      background:linear-gradient(180deg,var(--text),var(--text-dim));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    .kpi-trend{font-size:11.5px;margin-top:7px;font-weight:600;font-style:italic}
+    .trend-up{color:var(--green-soft)}.trend-down{color:var(--red-soft)}
+
+    /* ── Barras del gráfico ──────────────────────────────────── */
+    .bars{display:flex;align-items:flex-end;gap:8px;height:140px;margin-top:8px}
+    .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;justify-content:flex-end;height:100%}
+    .bar{
+      width:100%;border-radius:3px 3px 0 0;
+      background:linear-gradient(180deg,var(--gold-soft),var(--amber));
+      box-shadow:0 0 10px rgba(212,175,55,.25);
+    }
+    .bar-label{font-size:10px;color:var(--text-faint);font-family:var(--font-display);letter-spacing:.5px}
+    /* ── Acciones y utilidades ───────────────────────────────── */
+    .actions{display:flex;gap:6px}
+    .link-btn{
+      background:none;border:none;color:var(--gold-soft);cursor:pointer;
+      font-size:12.5px;font-weight:600;padding:0;
+      font-family:var(--font-display);letter-spacing:.3px;
+      transition:color .15s;
+    }
+    .link-btn:hover{color:var(--gold-soft);text-decoration:underline;text-underline-offset:3px}
+
+    /* ── Toggle switch ───────────────────────────────────────── */
+    .toggle{
+      position:relative;width:40px;height:22px;
+      background:rgba(255,255,255,.08);
+      border-radius:20px;cursor:pointer;
+      border:1px solid rgba(255,255,255,.12);flex:none;
+      transition:background .2s,border-color .2s;
+    }
+    .toggle::after{
+      content:"";position:absolute;top:2px;left:2px;
+      width:16px;height:16px;border-radius:50%;
+      background:var(--text-faint);
+      transition:all .2s cubic-bezier(.4,0,.2,1);
+      box-shadow:0 1px 4px rgba(0,0,0,.4);
+    }
+    .toggle.on{
+      background:rgba(39,174,96,.3);
+      border-color:rgba(39,174,96,.5);
+    }
+    .toggle.on::after{
+      left:20px;
+      background:linear-gradient(180deg,var(--green-soft),var(--green));
+      box-shadow:0 0 8px rgba(39,174,96,.5);
+    }
+
+    /* ── Layout util ─────────────────────────────────────────── */
+    .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+    @media(max-width:1000px){.two-col{grid-template-columns:1fr}}
+    .list-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:10px 0;
+      border-bottom:1px solid rgba(212,175,55,.08);
+      gap:10px;
+    }
+    .list-row:last-child{border-bottom:none}
+
+    /* ── Modal ───────────────────────────────────────────────── */
+    .modal-backdrop{
+      display:none;position:fixed;inset:0;
+      background:rgba(4,8,5,.75);backdrop-filter:blur(4px);
+      z-index:100;align-items:center;justify-content:center;padding:20px;
+    }
+    .modal-backdrop.open{display:flex}
+    .modal{
+      width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
+      background:linear-gradient(160deg,#162a1a,#0f1e12);
+      border:1px solid rgba(212,175,55,.28);
+      border-radius:6px;padding:26px 28px 28px;
+      box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 40px rgba(212,175,55,.1);
+      position:relative;
+    }
+    .modal::before{
+      content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:6px 6px 0 0;
+      background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold-soft) 50%,var(--gold) 70%,transparent);
+    }
+    .modal h3{
+      margin:0 0 4px;font-size:18px;
+      font-family:var(--font-display);letter-spacing:.8px;
+      color:var(--gold-soft);
+    }
+    .modal .modal-sub{font-size:12px;color:var(--text-faint);margin:0 0 20px;font-style:italic}
+    .modal-head{display:flex;justify-content:space-between;align-items:flex-start}
+    .modal-x{
+      background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.2);
+      color:var(--text-faint);cursor:pointer;
+      width:28px;height:28px;border-radius:4px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:14px;transition:all .15s;
+    }
+    .modal-x:hover{color:var(--gold);border-color:rgba(212,175,55,.5)}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .dyn-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+    .dyn-row select,.dyn-row input{flex:1}
+    .remove-row{
+      background:none;border:none;color:var(--danger);cursor:pointer;
+      font-size:16px;padding:4px;flex:none;transition:color .15s;
+    }
+    .remove-row:hover{color:#ff7070}
+    .add-row-btn{
+      font-size:12px;color:var(--gold-soft);
+      background:rgba(212,175,55,.05);
+      border:1px dashed rgba(212,175,55,.3);
+      width:100%;padding:9px;border-radius:4px;cursor:pointer;margin-top:2px;
+      font-family:var(--font-display);letter-spacing:.5px;
+      transition:all .15s;
+    }
+    .add-row-btn:hover{background:rgba(212,175,55,.1);border-color:rgba(212,175,55,.5)}
+    .modal-footer{
+      display:flex;justify-content:flex-end;gap:10px;margin-top:24px;
+      padding-top:18px;border-top:1px solid rgba(212,175,55,.12);
+    }
+
+    /* ── Mensajes y alertas ──────────────────────────────────── */
+    .empty-note{
+      padding:32px;text-align:center;color:var(--text-faint);
+      font-size:13.5px;font-style:italic;letter-spacing:.3px;
+    }
+    .field-error{
+      color:var(--danger);font-size:12px;
+      margin:-8px 0 12px;display:none;font-style:italic;
+    }
+    .field-error.show{display:block}
+    .alert{
+      padding:12px 16px;border-radius:4px;font-size:13.5px;
+      margin-bottom:16px;display:flex;align-items:center;gap:10px;
+      font-family:var(--font-body);
+    }
+    .alert-warn{
+      background:rgba(198,124,30,.1);
+      border:1px solid rgba(198,124,30,.3);
+      color:var(--amber-soft);
+    }
+    .alert-success{
+      background:rgba(39,174,96,.1);
+      border:1px solid rgba(39,174,96,.3);
+      color:var(--green-soft);
+    }
+    .alert-danger{
+      background:rgba(192,57,43,.1);
+      border:1px solid rgba(192,57,43,.3);
+      color:var(--red-soft);
+    }
+
+    /* ── Saldo chip (cliente) ────────────────────────────────── */
+    .saldo-chip{
+      display:none;align-items:center;gap:8px;
+      background:rgba(39,174,96,.1);
+      border:1px solid rgba(39,174,96,.3);
+      color:var(--green-soft);
+      padding:6px 14px;border-radius:30px;
+      font-size:12px;font-weight:600;
+      font-family:var(--font-display);letter-spacing:.5px;
+    }
+    .saldo-chip b{font-family:var(--font-mono);font-size:13px}
+    body.role-cliente .saldo-chip{display:flex}
+    #register-screen,#register-success-screen{display:none}
+
+    /* ── Tabs ────────────────────────────────────────────────── */
+    .tabs{
+      display:flex;gap:4px;margin-bottom:20px;
+      border-bottom:1px solid rgba(212,175,55,.15);
+    }
+    .tab-btn{
+      background:none;border:none;
+      color:var(--text-faint);padding:10px 16px;
+      font-size:13px;font-weight:600;cursor:pointer;
+      border-bottom:2px solid transparent;margin-bottom:-1px;
+      font-family:var(--font-display);letter-spacing:.6px;text-transform:uppercase;
+      transition:all .15s;
+    }
+    .tab-btn:hover{color:var(--text-dim)}
+    .tab-btn.active{color:var(--gold-soft);border-bottom-color:var(--gold)}
+    .tab-pane{display:none}.tab-pane.active{display:block}
+
+    /* ── Event cards (apuestas) ──────────────────────────────── */
+    .event-card{
+      display:flex;justify-content:space-between;align-items:center;
+      gap:14px;flex-wrap:wrap;padding:18px 20px;
+    }
+    .event-card::before{
+      content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+      background:linear-gradient(180deg,var(--gold),var(--amber));
+      border-radius:3px 0 0 3px;
+    }
+    .card.event-card{position:relative;overflow:hidden}
+    .event-name{
+      font-weight:600;color:var(--text);font-size:15px;
+      font-family:var(--font-display);letter-spacing:.4px;
+    }
+    .event-meta{font-size:12px;color:var(--text-faint);margin-top:4px;font-style:italic}
+    .event-cuota{
+      font-family:var(--font-mono);font-size:20px;
+      color:var(--gold-soft);font-weight:700;
+      text-shadow:0 0 12px rgba(212,175,55,.4);
+    }
+
+    /* ── Quick tiles (inicio cliente) ────────────────────────── */
+    .quick-tile{
+      background:linear-gradient(155deg,var(--surface),var(--surface-2));
+      border:1px solid rgba(212,175,55,.16);
+      border-radius:6px;padding:20px 18px;cursor:pointer;
+      transition:border-color .2s,transform .2s,box-shadow .2s;
+      text-align:left;position:relative;overflow:hidden;
+    }
+    .quick-tile::after{
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(212,175,55,.05),transparent 60%);
+      opacity:0;transition:opacity .2s;
+    }
+    .quick-tile:hover{
+      border-color:rgba(212,175,55,.5);
+      transform:translateY(-2px);
+      box-shadow:0 12px 30px rgba(0,0,0,.4), 0 0 20px rgba(212,175,55,.1);
+    }
+    .quick-tile:hover::after{opacity:1}
+    .quick-tile svg{color:var(--gold);opacity:.85}
+    .quick-tile .qt-label{
+      font-size:14px;font-weight:700;color:var(--text);margin-top:10px;
+      font-family:var(--font-display);letter-spacing:.4px;
+    }
+    .quick-tile .qt-sub{font-size:11.5px;color:var(--text-faint);margin-top:4px;font-style:italic}
+
+    /* ── Spinner de carga ────────────────────────────────────── */
+    .spinner{
+      display:inline-block;width:16px;height:16px;
+      border:2px solid rgba(212,175,55,.2);
+      border-top-color:var(--gold-soft);
+      border-radius:50%;animation:spin .7s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media(max-width:880px){
+      .sidebar{
+        position:fixed;left:-290px;z-index:60;
+        transition:left .25s cubic-bezier(.4,0,.2,1);
+        box-shadow:var(--shadow);
+      }
+      .sidebar.open{left:0}
+      .menu-toggle{display:flex!important}
+      .content{padding:20px 16px 50px}
+      .topbar{padding:12px 16px}
+      .grid-4{grid-template-columns:repeat(2,1fr)}
+    }
+    .menu-toggle{display:none}
+
+    /* ── Ornamento chip SVG en sidebar ───────────────────────── */
+    .sidebar .chip-mark circle{
+      filter:drop-shadow(0 0 4px rgba(212,175,55,.6));
+    }
+
+    /* ── Línea decorativa inferior de la card al hover ────────── */
+    .card{transition:box-shadow .2s,border-color .2s}
+    .card:hover{
+      border-color:rgba(212,175,55,.25);
+      box-shadow:0 12px 32px rgba(0,0,0,.4);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen">
+  <div class="login-card">
+    <span class="corner corner-tl"></span>
+    <span class="corner corner-tr"></span>
+    <span class="corner corner-bl"></span>
+    <span class="corner corner-br"></span>
+    <div class="brand">
+      <svg class="chip-mark" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="rgba(212,175,55,.08)" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="20" cy="20" r="13" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3.5 3"/>
+        <circle cx="20" cy="20" r="7" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="3" fill="#d4af37"/>
+        <line x1="20" y1="2" x2="20" y2="7" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="20" y1="33" x2="20" y2="38" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="2" y1="20" x2="7" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="33" y1="20" x2="38" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-word">Atlantic&nbsp;City</div>
+    </div>
+    <p class="brand-sub">Sistema de gestión de clientes · Capa de vista</p>
+    <div class="login-hint">Credenciales de demostración — Admin: <b>admin@atlanticcity.com</b> / <b>admin123</b> · Empleado: <b>empleado@atlanticcity.com</b> / <b>empleado123</b> · Cliente: <b>marcelo@atlanticcity.com</b> / <b>cliente123</b></div>
+    <div class="alert alert-danger" id="login-error" style="display:none;"></div>
+    <form id="login-form">
+      <div class="field"><label>Usuario o correo electrónico</label><input id="li-user" type="text" placeholder="correo@atlanticcity.com" required></div>
+      <div class="field"><label>Contraseña</label><input id="li-pass" type="password" placeholder="••••••••" required></div>
+      <label style="display:block;font-size:11px;color:var(--gold);margin-bottom:8px;letter-spacing:1.8px;text-transform:uppercase;font-family:var(--font-display);">Rol de acceso</label>
+      <div class="role-toggle">
+        <div class="role-btn active" data-role="Administrador" onclick="selectRole(this)">Administrador</div>
+        <div class="role-btn" data-role="Empleado" onclick="selectRole(this)">Empleado</div>
+        <div class="role-btn" data-role="Cliente" onclick="selectRole(this)">Cliente</div>
+      </div>
+      <button type="submit" class="btn-primary" id="login-submit-btn">Iniciar sesión</button>
+    </form>
+    <p class="login-note">Requerimiento <b>RU‑01</b>: autenticación por usuario y contraseña.</p>
+    <p class="login-note" id="go-register-note" style="display:none;">¿Aún no tienes cuenta? <a href="#" onclick="showRegister();return false;" style="color:var(--gold-soft);font-weight:600;">Regístrate aquí</a></p>
+  </div>
+</div>
+
+<!-- ============ REGISTRO CLIENTE (RU-19) ============ -->
+<div id="register-screen">
+  <div class="login-card">
+    <span class="corner corner-tl"></span>
+    <span class="corner corner-tr"></span>
+    <span class="corner corner-bl"></span>
+    <span class="corner corner-br"></span>
+    <div class="brand">
+      <svg class="chip-mark" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="rgba(212,175,55,.08)" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="20" cy="20" r="13" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3.5 3"/>
+        <circle cx="20" cy="20" r="7" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="3" fill="#d4af37"/>
+        <line x1="20" y1="2" x2="20" y2="7" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="20" y1="33" x2="20" y2="38" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="2" y1="20" x2="7" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="33" y1="20" x2="38" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-word">Atlantic&nbsp;City</div>
+    </div>
+    <p class="brand-sub">Registro de cliente · Capa de vista</p>
+    <form id="register-form">
+      <div class="field"><label>Nombre completo</label><input id="rg-nombre" type="text" placeholder="Nombre y apellidos" required></div>
+      <div class="form-row">
+        <div class="field"><label>Documento de identidad</label><input id="rg-doc" type="text" placeholder="DNI / CE" required></div>
+        <div class="field"><label>Fecha de nacimiento</label><input id="rg-nac" type="date" required></div>
+      </div>
+      <div class="field-error" id="rg-edad-error">Debes ser mayor de 18 años para registrarte (RU‑19).</div>
+      <div class="field"><label>Correo electrónico</label><input id="rg-correo" type="email" placeholder="tucorreo@ejemplo.com" required></div>
+      <div class="field-error" id="rg-correo-error">Este correo o documento ya está registrado (CU‑02 · A2).</div>
+      <div class="field"><label>Contraseña</label><input id="rg-pass" type="password" placeholder="••••••••" required></div>
+      <button type="submit" class="btn-primary">Crear cuenta</button>
+    </form>
+    <p class="login-note">RU‑19: registro validando identidad y edad mínima legal.</p>
+    <p class="login-note">¿Ya tienes cuenta? <a href="#" onclick="showLogin();return false;" style="color:var(--gold-soft);font-weight:600;">Inicia sesión</a></p>
+  </div>
+</div>
+
+<!-- ============ REGISTRO EXITOSO ============ -->
+<div id="register-success-screen" style="display:none;">
+  <div class="login-card">
+    <span class="corner corner-tl"></span>
+    <span class="corner corner-tr"></span>
+    <span class="corner corner-bl"></span>
+    <span class="corner corner-br"></span>
+    <div class="brand">
+      <svg class="chip-mark" viewBox="0 0 40 40">
+        <circle cx="20" cy="20" r="18" fill="rgba(212,175,55,.08)" stroke="#d4af37" stroke-width="2"/>
+        <circle cx="20" cy="20" r="13" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3.5 3"/>
+        <circle cx="20" cy="20" r="7" fill="none" stroke="#d4af37" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="3" fill="#d4af37"/>
+        <line x1="20" y1="2" x2="20" y2="7" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="20" y1="33" x2="20" y2="38" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="2" y1="20" x2="7" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+        <line x1="33" y1="20" x2="38" y2="20" stroke="#d4af37" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div class="brand-word">Atlantic&nbsp;City</div>
+    </div>
+    <div class="alert alert-success" style="margin-top:8px;">Cuenta creada correctamente. Ya puedes iniciar sesión.</div>
+    <button type="button" class="btn-primary" onclick="goToLoginAfterRegister()">Ir a iniciar sesión</button>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-shell">
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <svg class="chip-mark" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="18" fill="rgba(212,175,55,.06)" stroke="#d4af37" stroke-width="1.8"/>
+          <circle cx="20" cy="20" r="12" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 2.5"/>
+          <circle cx="20" cy="20" r="6" fill="none" stroke="#d4af37" stroke-width="1.2"/>
+          <circle cx="20" cy="20" r="2.5" fill="#d4af37"/>
+          <line x1="20" y1="2" x2="20" y2="6.5" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="20" y1="33.5" x2="20" y2="38" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="2" y1="20" x2="6.5" y2="20" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="33.5" y1="20" x2="38" y2="20" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="sidebar-brand-text">Atlantic City<small>Gestión de clientes</small></div>
+      </div>
+      <div class="zone" data-zone="seguridad">
+        <div class="zone-label">Seguridad y acceso</div>
+        <div class="nav-item" data-view="usuarios" onclick="go('usuarios')">ICON_USERS <span>Usuarios internos</span></div>
+      </div>
+      <div class="zone" data-zone="crm">
+        <div class="zone-label">Clientes y atención</div>
+        <div class="nav-item" data-view="clientes" onclick="go('clientes')">ICON_SEARCH <span>Perfiles de clientes</span></div>
+        <div class="nav-item" data-view="comunicaciones" onclick="go('comunicaciones')">ICON_MAIL <span>Comunicaciones</span></div>
+        <div class="nav-item" data-view="tickets" onclick="go('tickets')">ICON_TICKET <span>Quejas y tickets</span></div>
+      </div>
+      <div class="zone" data-zone="comercial">
+        <div class="zone-label">Comercial y operación</div>
+        <div class="nav-item" data-view="dashboard" onclick="go('dashboard')">ICON_GAUGE <span>Dashboard KPIs</span></div>
+        <div class="nav-item" data-view="automatizaciones" onclick="go('automatizaciones')">ICON_BOLT <span>Automatizaciones</span></div>
+        <div class="nav-item" data-view="pagos" onclick="go('pagos')">ICON_CARD <span>Pagos y transacciones</span></div>
+      </div>
+      <div class="zone" data-zone="marketing">
+        <div class="zone-label">Marketing y promociones</div>
+        <div class="nav-item" data-view="segmentos" onclick="go('segmentos')">ICON_TARGET <span>Segmentación</span></div>
+        <div class="nav-item" data-view="promociones" onclick="go('promociones')">ICON_GIFT <span>Promociones</span></div>
+        <div class="nav-item" data-view="sugerencias" onclick="go('sugerencias')">ICON_SPARK <span>Sugerencias automáticas</span></div>
+      </div>
+      <div class="zone" data-zone="reporteria">
+        <div class="zone-label">Reportería</div>
+        <div class="nav-item" data-view="rep-interacciones" onclick="go('rep-interacciones')">ICON_FILE <span>Reporte de interacciones</span></div>
+        <div class="nav-item" data-view="rep-efectividad" onclick="go('rep-efectividad')">ICON_TREND <span>Efectividad de promos</span></div>
+      </div>
+      <div class="zone" data-zone="cliente">
+        <div class="zone-label">Mi cuenta</div>
+        <div class="nav-item" data-view="cli-inicio" onclick="go('cli-inicio')">ICON_GAUGE <span>Inicio</span></div>
+        <div class="nav-item" data-view="cli-apostar" onclick="go('cli-apostar')">ICON_TARGET <span>Apostar</span></div>
+        <div class="nav-item" data-view="cli-pagos" onclick="go('cli-pagos')">ICON_CARD <span>Depositar / Retirar</span></div>
+        <div class="nav-item" data-view="cli-historial" onclick="go('cli-historial')">ICON_FILE <span>Historial y promociones</span></div>
+        <div class="nav-item" data-view="cli-queja" onclick="go('cli-queja')">ICON_TICKET <span>Enviar queja</span></div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;">
+          <button class="icon-btn menu-toggle" style="margin-right:12px;" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+          <span class="topbar-title" id="topbar-title">Dashboard KPIs<span class="rf" id="topbar-rf">RU‑08</span></span>
+        </div>
+        <div class="topbar-right">
+          <div class="saldo-chip" id="saldo-chip">Saldo disponible <b id="saldo-value">S/ 0.00</b></div>
+          <button class="icon-btn" title="Notificaciones">🔔</button>
+          <div class="user-chip">
+            <div class="user-avatar" id="ua-init">A</div>
+            <div><div class="u-name" id="ua-name">—</div><div class="u-role" id="ua-role">—</div></div>
+          </div>
+          <button class="icon-btn" title="Cerrar sesión" onclick="logout()">⏻</button>
+        </div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+/* ============================================================
+   ICONOS SVG inline
+   ============================================================ */
+const ICONS = {
+  users:  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  mail:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>',
+  ticket: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/></svg>',
+  gauge:  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 0-8-8"/><path d="M12 12 8 9"/><path d="M12 12v4"/></svg>',
+  bolt:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>',
+  card:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>',
+  target: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  gift:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2 0-3.5-1.3-3.5-3S10 2 12 4c2-2 3.5-1.3 3.5 1S14 8 12 8Z"/></svg>',
+  spark:  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+  file:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  trend:  '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>',
+  plus:   '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+// Reemplaza placeholders de iconos en el sidebar
+const iconMap = {
+  ICON_USERS:ICONS.users, ICON_SEARCH:ICONS.search, ICON_MAIL:ICONS.mail,
+  ICON_TICKET:ICONS.ticket, ICON_GAUGE:ICONS.gauge, ICON_BOLT:ICONS.bolt,
+  ICON_CARD:ICONS.card, ICON_TARGET:ICONS.target, ICON_GIFT:ICONS.gift,
+  ICON_SPARK:ICONS.spark, ICON_FILE:ICONS.file, ICON_TREND:ICONS.trend
+};
+document.querySelectorAll('.nav-item').forEach(el => {
+  Object.entries(iconMap).forEach(([k, v]) => { el.innerHTML = el.innerHTML.replace(k, v); });
+});
+
+/* ============================================================
+   HELPERS GENERALES
+   ============================================================ */
+const money  = n => 'S/ ' + parseFloat(n || 0).toFixed(2);
+const fmtFec = iso => iso ? iso.split('T')[0].split('-').reverse().join('/') : '—';
+function badge(text, color) { return `<span class="badge badge-${color}">${text}</span>`; }
+function estadoBadge(e) {
+  const m = {activo:'green',pendiente:'amber',en_proceso:'blue',resuelto:'green',
+             bloqueado:'red',bloqueada:'red',activa:'green',vencida:'gray',inactiva:'gray',
+             completado:'green',rechazado:'red',habilitado:'green',cerrado:'gray',ganada:'green',perdida:'red'};
+  return badge((e||'').replace('_',' '), m[e] || 'gray');
+}
+function segColor(s) {
+  return {'Alto valor':'amber','Jugador frecuente':'blue','En riesgo de fuga':'red','Nuevo cliente':'green'}[s] || 'gray';
+}
+function flowPrompt() {
+  return `<div class="flow-prompt"><p>¿Desea realizar otra operación?</p>
+    <div class="fp-actions">
+      <button class="btn btn-gold" onclick="go('cli-inicio')">Sí, volver al menú</button>
+      <button class="btn" onclick="logout()">No, cerrar sesión</button>
+    </div></div>`;
+}
+
+/* ============================================================
+   CAPA DE API — todos los fetch() centralizados aquí
+   ============================================================ */
+const API = {
+  post: async (url, data)   => { const r = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); },
+  get:  async (url)         => { const r = await fetch(url); return r.json(); },
+  put:  async (url, data)   => { const r = await fetch(url,{method:'PUT', headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); },
+  patch:async (url, data={})=> { const r = await fetch(url,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}); return r.json(); },
+  del:  async (url)         => { const r = await fetch(url,{method:'DELETE'}); return r.json(); }
+};
+
+/* ============================================================
+   ESTADO DE SESIÓN
+   ============================================================ */
+const state = { role: 'Administrador', activeView: 'dashboard', sesionCliente: null };
+
+function selectRole(el) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.role = el.dataset.role;
+  document.getElementById('go-register-note').style.display = state.role === 'Cliente' ? 'block' : 'none';
+  document.getElementById('login-error').style.display = 'none';
+}
+
+/* ---- LOGIN ---- */
+document.getElementById('login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = document.getElementById('li-user').value.trim();
+  const pass  = document.getElementById('li-pass').value;
+  const rol   = state.role.toLowerCase();
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+
+  const btn = document.getElementById('login-submit-btn');
+  btn.innerHTML = '<span class="spinner"></span> Verificando…';
+  btn.disabled = true;
+
+  const res = await API.post('/api/auth/login', { email, password: pass, rol });
+
+  btn.innerHTML = 'Iniciar sesión';
+  btn.disabled = false;
+
+  if (res.error) {
+    errEl.textContent = res.error;
+    errEl.style.display = 'flex';
+    document.getElementById('li-pass').value = '';
+    return;
+  }
+
+  entrarAlSistema(res);
+});
+
+function entrarAlSistema(res) {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'block';
+
+  const u = res.usuario;
+  document.getElementById('ua-name').textContent  = u.nombre_completo || u.nombre;
+  document.getElementById('ua-role').textContent  = res.tipo;
+  document.getElementById('ua-init').textContent  = (u.nombre_completo || u.nombre).charAt(0).toUpperCase();
+
+  document.body.classList.toggle('hidden-role-empleado', res.tipo === 'empleado');
+  document.body.classList.toggle('role-cliente', res.tipo === 'cliente');
+
+  if (res.tipo === 'cliente') {
+    state.sesionCliente = u;
+    actualizarSaldoChip(u.saldo);
+    go('cli-inicio');
+  } else {
+    state.sesionCliente = null;
+    go(res.tipo === 'empleado' ? 'clientes' : 'dashboard');
+  }
+}
+
+function actualizarSaldoChip(saldo) {
+  document.getElementById('saldo-value').textContent = money(saldo);
+}
+
+/* ---- REGISTRO (RU-19) ---- */
+function showRegister() {
+  document.getElementById('login-screen').style.display    = 'none';
+  document.getElementById('register-screen').style.display = 'flex';
+}
+function showLogin() {
+  document.getElementById('register-screen').style.display        = 'none';
+  document.getElementById('register-success-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display           = 'flex';
+}
+function goToLoginAfterRegister() {
+  document.getElementById('register-success-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.role === 'Cliente'));
+  state.role = 'Cliente';
+  document.getElementById('go-register-note').style.display = 'block';
+  document.getElementById('li-user').value = state._correoRegistrado || '';
+}
+document.getElementById('register-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  document.getElementById('rg-edad-error').classList.remove('show');
+  document.getElementById('rg-correo-error').classList.remove('show');
+  const data = {
+    nombre: document.getElementById('rg-nombre').value.trim(),
+    documento: document.getElementById('rg-doc').value.trim(),
+    fecha_nacimiento: document.getElementById('rg-nac').value,
+    email: document.getElementById('rg-correo').value.trim(),
+    password: document.getElementById('rg-pass').value
+  };
+  const res = await API.post('/api/auth/registro', data);
+  if (res.error) {
+    if (res.error.includes('18') || res.error.includes('edad')) { document.getElementById('rg-edad-error').classList.add('show'); }
+    else { document.getElementById('rg-correo-error').classList.add('show'); }
+    return;
+  }
+  state._correoRegistrado = data.email;
+  document.getElementById('register-screen').style.display        = 'none';
+  document.getElementById('register-success-screen').style.display = 'flex';
+});
+
+/* ---- LOGOUT ---- */
+async function logout() {
+  await API.post('/api/auth/logout', {});
+  document.getElementById('app-shell').style.display  = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-form').reset();
+  document.getElementById('login-error').style.display = 'none';
+  document.body.classList.remove('role-cliente','hidden-role-empleado');
+  state.sesionCliente = null;
+}
+</script>
+
+<script>
+/* ============================================================
+   VISTAS — Admin / Empleado
+   ============================================================ */
+
+/* ---- DASHBOARD (RU-08) ---- */
+async function viewDashboard() {
+  document.getElementById('content').innerHTML = '<div class="empty-note"><span class="spinner"></span> Cargando…</div>';
+  const res = await API.get('/api/dashboard');
+  if (res.error) { document.getElementById('content').innerHTML = `<div class="alert alert-danger">${res.error}</div>`; return; }
+  const k = res.kpis;
+  const barData = Array(7).fill(0);
+  (res.grafico || []).forEach(g => { barData[(g.dia - 1) % 7] = g.total; });
+  const maxBar = Math.max(...barData, 1);
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Dashboard de indicadores</h1><p>Visión general en tiempo real de la operación.</p></div>
+    <div class="grid grid-4" style="margin-bottom:18px;">
+      ${kpiCard('Clientes activos', k.totalClientes, '', 'up', '#2e8b57', ICONS.users)}
+      ${kpiCard('Tickets abiertos', k.ticketsAbiertos, '', 'down', '#b3403f', ICONS.ticket)}
+      ${kpiCard('Promociones vigentes', k.promosVigentes, '', 'up', '#b8863b', ICONS.gift)}
+      ${kpiCard('Ingresos del mes', money(k.ingresosMes), '', 'up', '#7a4fa3', ICONS.card)}
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <h3 style="margin:0 0 14px;font-size:15px;">Interacciones por día (últimos 7 días)</h3>
+        <div class="bars">${barData.map((h,i)=>`<div class="bar-col"><div class="bar" style="height:${Math.round(h/maxBar*100)||4}%"></div><div class="bar-label">${['L','M','X','J','V','S','D'][i]}</div></div>`).join('')}</div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:15px;">Actividad reciente</h3>
+        ${(res.actividad||[]).map(a=>`<div class="list-row"><span style="font-size:13px;color:var(--text-dim)">${a.descripcion}</span><span class="mono">${fmtFec(a.fecha)}</span></div>`).join('')}
+      </div>
+    </div>`;
+}
+function kpiCard(label,value,trend,dir,color,icon){
+  return `<div class="card kpi"><div class="kpi-top"><div class="kpi-icon" style="background:${color}22;color:${color}">${icon}</div></div><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div>${trend?`<div class="kpi-trend trend-${dir}">${trend}</div>`:''}</div>`;
+}
+
+/* ---- USUARIOS INTERNOS (RU-02) ---- */
+async function viewUsuarios() {
+  const data = await API.get('/api/usuarios');
+  renderUsuarios(data);
+}
+function renderUsuarios(list) {
+  const rows = list.length
+    ? list.map(u=>`<tr>
+        <td class="cell-strong">${u.nombre}</td><td>${u.email}</td>
+        <td>${badge(u.rol, u.rol==='administrador'?'purple':'blue')}</td>
+        <td>${u.area||'—'}</td><td>${estadoBadge(u.estado)}</td>
+        <td class="actions">
+          <button class="link-btn" onclick='openModalUsuario(${JSON.stringify(u)})'>Editar</button>
+          <button class="link-btn" style="color:var(--danger)" onclick="toggleUsuario(${u.id})">
+            ${u.estado==='activo'?'Desactivar':'Activar'}
+          </button>
+        </td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty-note">Sin usuarios.</td></tr>`;
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Usuarios internos y permisos</h1><p>Registro y gestión de cuentas del personal.</p></div>
+    <div class="toolbar">
+      <input class="search-input" id="usr-q" placeholder="Buscar…" oninput="filtrarUsuarios()">
+      <select class="filter" id="usr-rol" onchange="filtrarUsuarios()"><option>Todos los roles</option><option>Administrador</option><option>Empleado</option></select>
+      <button class="btn btn-gold" onclick="openModalUsuario(null)">${ICONS.plus} Nuevo usuario</button>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Área</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="usr-tbody">${rows}</tbody></table></div>`;
+}
+async function filtrarUsuarios() {
+  const filtro = document.getElementById('usr-q').value;
+  const rol    = document.getElementById('usr-rol').value;
+  const data   = await API.get(`/api/usuarios?filtro=${encodeURIComponent(filtro)}&rol=${encodeURIComponent(rol)}`);
+  const rows   = data.length
+    ? data.map(u=>`<tr>
+        <td class="cell-strong">${u.nombre}</td><td>${u.email}</td>
+        <td>${badge(u.rol, u.rol==='administrador'?'purple':'blue')}</td>
+        <td>${u.area||'—'}</td><td>${estadoBadge(u.estado)}</td>
+        <td class="actions">
+          <button class="link-btn" onclick='openModalUsuario(${JSON.stringify(u)})'>Editar</button>
+          <button class="link-btn" style="color:var(--danger)" onclick="toggleUsuario(${u.id})">${u.estado==='activo'?'Desactivar':'Activar'}</button>
+        </td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty-note">Sin resultados.</td></tr>`;
+  document.getElementById('usr-tbody').innerHTML = rows;
+}
+async function toggleUsuario(id) {
+  await API.patch(`/api/usuarios/${id}/estado`);
+  go('usuarios');
+}
+function openModalUsuario(u) {
+  openModal(`
+    <div class="modal-head"><div><h3>${u?'Editar usuario':'Nuevo usuario'}</h3><p class="modal-sub">RU‑02 · roles y permisos</p></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Nombre</label><input id="um-nom" value="${u?u.nombre:''}"></div>
+    <div class="form-row">
+      <div class="field"><label>Correo</label><input id="um-email" value="${u?u.email:''}"></div>
+      <div class="field"><label>Contraseña ${u?'(dejar vacío = no cambiar)':''}</label><input type="password" id="um-pass"></div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Rol</label><select id="um-rol" onchange="toggleAreaField()"><option value="empleado" ${u&&u.rol==='empleado'?'selected':''}>Empleado</option><option value="administrador" ${u&&u.rol==='administrador'?'selected':''}>Administrador</option></select></div>
+      <div class="field" id="area-field"><label>Área</label><select id="um-area"><option>Operaciones</option><option>Marketing</option><option>Recursos Humanos</option><option>Desarrollo de Negocios</option><option>Servicio al Cliente</option><option>TI</option></select></div>
+    </div>
+    <div class="alert alert-danger" id="um-err" style="display:none;"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarUsuario(${u?u.id:'null'})">Guardar</button></div>`);
+  if(u&&u.area) setTimeout(()=>{ try{ document.getElementById('um-area').value=u.area; }catch(e){} },50);
+  toggleAreaField();
+}
+function toggleAreaField(){ document.getElementById('area-field').style.display=document.getElementById('um-rol').value==='administrador'?'none':'block'; }
+async function guardarUsuario(id) {
+  const nombre=document.getElementById('um-nom').value.trim();
+  const email =document.getElementById('um-email').value.trim();
+  const pass  =document.getElementById('um-pass').value;
+  const rol   =document.getElementById('um-rol').value;
+  const area  =document.getElementById('um-area')?.value||'';
+  const errEl =document.getElementById('um-err');
+  if(!nombre||!email){ errEl.textContent='Nombre y correo son obligatorios.'; errEl.style.display='flex'; return; }
+  let res;
+  if(id){ res=await API.put(`/api/usuarios/${id}`,{nombre,email,rol,area}); }
+  else   { if(!pass){ errEl.textContent='La contraseña es obligatoria para nuevos usuarios.'; errEl.style.display='flex'; return; } res=await API.post('/api/usuarios',{nombre,email,password:pass,rol,area}); }
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  if(pass&&id) await API.patch(`/api/usuarios/${id}/password`,{password:pass});
+  closeModal(); go('usuarios');
+}
+
+/* ---- CLIENTES (RU-03 / RU-04) ---- */
+async function viewClientes() {
+  const [clientes, segmentos] = await Promise.all([API.get('/api/clientes'), API.get('/api/segmentos')]);
+  const segs = (segmentos||[]).map(s=>`<option>${s.nombre}</option>`).join('');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Perfiles de clientes</h1><p>Búsqueda, filtrado y edición centralizada.</p></div>
+    <div class="toolbar">
+      <input class="search-input" id="cli-q" placeholder="Buscar por nombre o documento…" oninput="filtrarClientes()">
+      <select class="filter" id="cli-seg" onchange="filtrarClientes()"><option>Todos los segmentos</option>${segs}</select>
+      <select class="filter" id="cli-est" onchange="filtrarClientes()"><option>Todos los estados</option><option>activo</option><option>bloqueado</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Documento</th><th>Segmento</th><th>Saldo</th><th>Visitas</th><th>Última visita</th><th>Estado</th><th></th></tr></thead>
+    <tbody id="cli-tbody">${renderClientesRows(clientes)}</tbody></table></div>`;
+}
+function renderClientesRows(list){
+  if(!list||!list.length) return `<tr><td colspan="8" class="empty-note">Sin clientes.</td></tr>`;
+  return list.map(c=>`<tr>
+    <td class="cell-strong">${c.nombre_completo}</td><td class="mono">${c.documento_identidad}</td>
+    <td>${badge(c.segmento||'Sin segmento', segColor(c.segmento))}</td>
+    <td class="mono">${money(c.saldo)}</td><td>${c.visitas||0}</td>
+    <td class="mono">${c.ultima_visita?fmtFec(c.ultima_visita):'—'}</td>
+    <td>${estadoBadge(c.estado)}</td>
+    <td class="actions">
+      <button class="link-btn" onclick="openPerfil(${c.id})">Ver perfil</button>
+      <button class="link-btn" style="color:var(--danger)" onclick="toggleCliente(${c.id})">${c.estado==='activo'?'Bloquear':'Desbloquear'}</button>
+    </td></tr>`).join('');
+}
+async function filtrarClientes(){
+  const q=document.getElementById('cli-q').value;
+  const seg=document.getElementById('cli-seg').value;
+  const est=document.getElementById('cli-est').value;
+  const data=await API.get(`/api/clientes?filtro=${encodeURIComponent(q)}&segmento=${encodeURIComponent(seg)}&estado=${encodeURIComponent(est)}`);
+  document.getElementById('cli-tbody').innerHTML=renderClientesRows(data);
+}
+async function toggleCliente(id){ await API.patch(`/api/clientes/${id}/estado`); go('clientes'); }
+async function openPerfil(id){
+  const c = await API.get(`/api/clientes/${id}`);
+  const segmentos = await API.get('/api/segmentos');
+  openModal(`
+    <div class="modal-head"><div><h3>${c.nombre_completo}</h3><p class="modal-sub">Doc. ${c.documento_identidad} · RU‑03 / RU‑04</p></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="form-row" style="margin-bottom:14px;">
+      <div class="field"><label>Segmento</label><select id="pf-seg">${segmentos.map(s=>`<option value="${s.id}" ${s.nombre===c.segmento?'selected':''}>${s.nombre}</option>`).join('')}</select></div>
+      <div class="field"><label>Estado</label><select id="pf-est"><option value="activo" ${c.estado==='activo'?'selected':''}>Activo</option><option value="bloqueado" ${c.estado==='bloqueado'?'selected':''}>Bloqueado</option></select></div>
+    </div>
+    <div class="field"><label>Preferencias</label><div>${(c.preferencias||[]).map(p=>`<span class="chip">${p}</span>`).join('')||'—'}</div></div>
+    <div class="field"><label>Últimas visitas</label>
+      <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Actividad</th><th>Sucursal</th></tr></thead><tbody>
+        ${(c.historial_visitas||[]).map(v=>`<tr><td class="mono">${fmtFec(v.fecha_visita)}</td><td>${v.actividad||'—'}</td><td>${v.sucursal||'—'}</td></tr>`).join()||'<tr><td colspan="3" class="empty-note">Sin visitas.</td></tr>'}
+      </tbody></table></div></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cerrar</button><button class="btn btn-gold" onclick="guardarPerfil(${c.id})">Guardar cambios</button></div>`);
+}
+async function guardarPerfil(id){
+  const segmento_id=document.getElementById('pf-seg').value;
+  const estado=document.getElementById('pf-est').value;
+  // Actualiza segmento y estado directamente (sin llamar toggleEstado)
+  await API.put(`/api/clientes/${id}`,{nombre:' ',segmento_id,estado});
+  closeModal(); go('clientes');
+}
+
+/* ---- COMUNICACIONES (RU-06) ---- */
+async function viewComunicaciones(){
+  const [comms, clientes] = await Promise.all([API.get('/api/comunicaciones'), API.get('/api/clientes')]);
+  const opts = clientes.map(c=>`<option value="${c.id}">${c.nombre_completo}</option>`).join('');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Comunicaciones y notificaciones</h1><p>Registro de todas las comunicaciones recibidas por cada cliente.</p></div>
+    <div class="toolbar">
+      <select class="filter" id="cm-cli" onchange="filtrarComm()"><option value="">Todos los clientes</option>${opts}</select>
+      <select class="filter" id="cm-can" onchange="filtrarComm()"><option value="">Todos los canales</option><option>Correo</option><option>SMS</option><option>WhatsApp</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Canal</th><th>Contenido</th><th>Origen</th><th>Fecha</th></tr></thead>
+    <tbody id="cm-tbody">${renderCommRows(comms)}</tbody></table></div>`;
+}
+function renderCommRows(list){
+  if(!list||!list.length) return `<tr><td colspan="6" class="empty-note">Sin comunicaciones.</td></tr>`;
+  return list.map(c=>`<tr>
+    <td class="cell-strong">${c.cliente}</td>
+    <td>${badge(c.tipo,{bienvenida:'green',recordatorio:'blue',reactivacion:'amber',promocion:'amber',notificacion:'blue'}[c.tipo]||'gray')}</td>
+    <td>${c.canal}</td><td>${c.contenido}</td>
+    <td>${badge(c.origen, c.origen==='automatica'?'purple':'gray')}</td>
+    <td class="mono">${fmtFec(c.fecha_envio)}</td></tr>`).join('');
+}
+async function filtrarComm(){
+  const cli=document.getElementById('cm-cli').value;
+  const can=document.getElementById('cm-can').value;
+  const data=await API.get(`/api/comunicaciones?cliente_id=${cli}&canal=${encodeURIComponent(can)}`);
+  document.getElementById('cm-tbody').innerHTML=renderCommRows(data);
+}
+
+/* ---- TICKETS (RU-07 / RU-10) ---- */
+async function viewTickets(){
+  const tickets = await API.get('/api/tickets');
+  const clientes = await API.get('/api/clientes');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Quejas, solicitudes y tickets</h1><p>Registro y seguimiento de tickets vinculados al perfil del cliente.</p></div>
+    <div class="two-col">
+      <div>
+        <div class="toolbar">
+          <input class="search-input" id="tk-q" placeholder="Buscar…" oninput="filtrarTickets()">
+          <button class="btn btn-gold" onclick="openModalTicket(${JSON.stringify(clientes.map(c=>({id:c.id,nombre:c.nombre_completo})))})"> ${ICONS.plus} Nuevo ticket</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Cliente</th><th>Asunto</th><th>Estado</th><th>Asignado</th><th>Fecha</th><th></th></tr></thead>
+        <tbody id="tk-tbody">${renderTicketRows(tickets)}</tbody></table></div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 4px;font-size:15px;">Reglas de escalamiento</h3>
+        <p style="font-size:12px;color:var(--text-faint);margin:0 0 14px;">RU‑10 · escalado automático al nivel superior</p>
+        <div class="field"><label>Plazo máximo sin resolución</label><input value="48 horas" readonly></div>
+        <div class="field"><label>Nivel de escalamiento</label><input value="Supervisor de área" readonly></div>
+      </div>
+    </div>`;
+}
+function renderTicketRows(list){
+  if(!list||!list.length) return `<tr><td colspan="7" class="empty-note">Sin tickets.</td></tr>`;
+  return list.map(t=>`<tr>
+    <td class="mono cell-strong">#${t.id}</td><td>${t.cliente}</td><td>${t.asunto}</td>
+    <td>${estadoBadge(t.estado)}</td>
+    <td>${t.empleado_asignado||'—'}</td>
+    <td class="mono">${fmtFec(t.fecha_creacion)}</td>
+    <td class="actions">
+      ${t.estado!=='resuelto'&&t.estado!=='escalado'?`<button class="link-btn" onclick="escalarTicket(${t.id})">Escalar</button>`:''}
+      ${t.estado==='pendiente'||t.estado==='en_proceso'?`<button class="link-btn" onclick="resolverTicket(${t.id})">Resolver</button>`:''}
+    </td></tr>`).join('');
+}
+async function filtrarTickets(){ const q=document.getElementById('tk-q').value; const data=await API.get(`/api/tickets?filtro=${encodeURIComponent(q)}`); document.getElementById('tk-tbody').innerHTML=renderTicketRows(data); }
+async function escalarTicket(id){ await API.patch(`/api/tickets/${id}/escalar`); go('tickets'); }
+async function resolverTicket(id){ await API.patch(`/api/tickets/${id}/estado`,{estado:'resuelto'}); go('tickets'); }
+function openModalTicket(clientes){
+  openModal(`
+    <div class="modal-head"><div><h3>Nuevo ticket</h3><p class="modal-sub">RU‑07 · vinculado al perfil del cliente</p></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Cliente</label><select id="tk-cli">${clientes.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('')}</select></div>
+    <div class="field"><label>Asunto</label><input id="tk-asunto" placeholder="Motivo de la queja"></div>
+    <div class="field"><label>Descripción</label><input id="tk-desc" placeholder="Detalle del problema"></div>
+    <div class="alert alert-danger" id="tk-err" style="display:none;"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarTicket()">Registrar</button></div>`);
+}
+async function guardarTicket(){
+  const cliente_id=document.getElementById('tk-cli').value;
+  const asunto=document.getElementById('tk-asunto').value.trim();
+  const descripcion=document.getElementById('tk-desc').value.trim();
+  const errEl=document.getElementById('tk-err');
+  if(!asunto||!descripcion){ errEl.textContent='Asunto y descripción son obligatorios.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/tickets',{cliente_id,asunto,descripcion});
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  closeModal(); go('tickets');
+}
+
+/* ---- AUTOMATIZACIONES (RU-09) ---- */
+async function viewAutomatizaciones(){
+  const data = await API.get('/api/automatizaciones');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Comunicaciones automatizadas</h1><p>Reglas de envío automático de bienvenida, recordatorios y reactivación.</p></div>
+    <div class="table-wrap"><table><thead><tr><th>Regla</th><th>Condición de disparo</th><th>Canal</th><th>Última ejecución</th><th>Activa</th></tr></thead>
+    <tbody id="autom-tbody">${renderAutomRows(data)}</tbody></table></div>`;
+}
+function renderAutomRows(list){
+  return (list||[]).map((a,i)=>`<tr>
+    <td class="cell-strong">${a.nombre}</td><td>${a.trigger_cond}</td><td>${a.canal}</td>
+    <td class="mono">${a.ultima_ejecucion?fmtFec(a.ultima_ejecucion):'—'}</td>
+    <td><div class="toggle ${a.activo?'on':''}" onclick="toggleAutom(${a.id})"></div></td></tr>`).join('');
+}
+async function toggleAutom(id){ await API.patch(`/api/automatizaciones/${id}/toggle`); go('automatizaciones'); }
+
+/* ---- PAGOS ADMIN (RU-16) ---- */
+async function viewPagos(){
+  const data = await API.get('/api/pagos/admin');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Pagos y transacciones</h1><p>Registro de pagos asociados al perfil e historial del cliente.</p></div>
+    <div class="toolbar">
+      <select class="filter" id="pg-tipo" onchange="filtrarPagosAdmin()"><option value="">Todos los tipos</option><option value="deposito">Depósito</option><option value="retiro">Retiro</option></select>
+      <select class="filter" id="pg-est" onchange="filtrarPagosAdmin()"><option value="">Todos los estados</option><option value="completado">Completado</option><option value="pendiente">Pendiente</option><option value="rechazado">Rechazado</option></select>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Cliente</th><th>Tipo</th><th>Monto</th><th>Método</th><th>Estado</th><th>Fecha</th></tr></thead>
+    <tbody id="pg-tbody">${renderPagoRows(data)}</tbody></table></div>`;
+}
+function renderPagoRows(list){
+  if(!list||!list.length) return `<tr><td colspan="7" class="empty-note">Sin transacciones.</td></tr>`;
+  return list.map(p=>`<tr>
+    <td class="mono cell-strong">#${p.id}</td><td>${p.cliente}</td>
+    <td>${badge(p.tipo,{deposito:'green',retiro:'amber'}[p.tipo]||'blue')}</td>
+    <td class="mono">${money(p.monto)}</td><td>${p.metodo_pago}</td>
+    <td>${estadoBadge(p.estado)}</td><td class="mono">${fmtFec(p.fecha)}</td></tr>`).join('');
+}
+async function filtrarPagosAdmin(){
+  const tipo=document.getElementById('pg-tipo').value;
+  const est=document.getElementById('pg-est').value;
+  const data=await API.get(`/api/pagos/admin?tipo=${tipo}&estado=${est}`);
+  document.getElementById('pg-tbody').innerHTML=renderPagoRows(data);
+}
+
+/* ---- SEGMENTOS (RU-11 / RU-17) ---- */
+async function viewSegmentos(){
+  const data = await API.get('/api/segmentos');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Segmentación de clientes</h1><p>Segmentos por frecuencia de visitas, gasto acumulado o criterios combinados.</p></div>
+    <div class="toolbar"><button class="btn btn-gold" onclick="openModalSegmento()">${ICONS.plus} Nuevo segmento</button></div>
+    <div class="grid grid-3">${(data||[]).map(s=>`
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <h3 style="margin:0;font-size:15.5px;">${s.nombre}</h3>
+          <span class="mono" style="font-size:11px;color:var(--text-faint);">${s.total_clientes} clientes</span>
+        </div>
+        <div style="margin-top:10px;">${(s.criterios||[]).map(c=>`<span class="chip">${c.tipo}: ${c.valor}</span>`).join('')||'Sin criterios'}</div>
+      </div>`).join('')}</div>`;
+}
+function openModalSegmento(){
+  openModal(`
+    <div class="modal-head"><div><h3>Nuevo segmento personalizado</h3><p class="modal-sub">RU‑17 · al menos dos criterios</p></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Nombre</label><input id="sg-nom" placeholder="Ej. VIP nocturno"></div>
+    <div class="field"><label>Descripción</label><input id="sg-desc" placeholder="Opcional"></div>
+    <label style="display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:8px;">Criterios</label>
+    <div id="crit-rows"></div>
+    <button type="button" class="add-row-btn" onclick="addCritRow()">+ Agregar criterio</button>
+    <div class="alert alert-danger" id="sg-err" style="display:none;"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarSegmento()">Guardar</button></div>`);
+  addCritRow(); addCritRow();
+}
+function addCritRow(){
+  const row=document.createElement('div'); row.className='dyn-row';
+  row.innerHTML=`<select><option>Frecuencia de visitas</option><option>Gasto acumulado</option><option>Antigüedad</option><option>Última visita</option></select>
+  <input placeholder="Valor / condición"><button type="button" class="remove-row" onclick="this.parentElement.remove()">✕</button>`;
+  document.getElementById('crit-rows').appendChild(row);
+}
+async function guardarSegmento(){
+  const nombre=document.getElementById('sg-nom').value.trim();
+  const descripcion=document.getElementById('sg-desc').value.trim();
+  const criterios=Array.from(document.querySelectorAll('#crit-rows .dyn-row')).map(r=>({tipo:r.querySelector('select').value,valor:r.querySelector('input').value.trim()})).filter(c=>c.valor);
+  const errEl=document.getElementById('sg-err');
+  if(!nombre||criterios.length===0){ errEl.textContent='Nombre y al menos un criterio son obligatorios.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/segmentos',{nombre,descripcion,criterios});
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  closeModal(); go('segmentos');
+}
+
+/* ---- PROMOCIONES (RU-12 / RU-13) ---- */
+async function viewPromociones(){
+  const [promos,segmentos] = await Promise.all([API.get('/api/promociones'), API.get('/api/segmentos')]);
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Promociones personalizadas</h1><p>Creación de promociones con vigencia, condiciones y restricciones.</p></div>
+    <div class="toolbar"><button class="btn btn-gold" onclick="openModalPromo(${JSON.stringify(segmentos)})">${ICONS.plus} Nueva promoción</button></div>
+    <div class="table-wrap"><table><thead><tr><th>Promoción</th><th>Segmento</th><th>Vigencia</th><th>Estado</th></tr></thead><tbody>
+    ${(promos||[]).map(p=>`<tr><td class="cell-strong">${p.nombre}</td><td>${p.segmento||'—'}</td><td class="mono">${p.fecha_inicio} – ${p.fecha_fin}</td><td>${estadoBadge(p.estado)}</td></tr>`).join()||'<tr><td colspan="4" class="empty-note">Sin promociones.</td></tr>'}
+    </tbody></table></div>`;
+}
+function openModalPromo(segmentos){
+  openModal(`
+    <div class="modal-head"><div><h3>Nueva promoción</h3><p class="modal-sub">RU‑12 / RU‑13 · vigencia y condiciones</p></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Nombre</label><input id="pm-nom" placeholder="Ej. Bono de bienvenida"></div>
+    <div class="form-row">
+      <div class="field"><label>Inicio</label><input type="date" id="pm-ini"></div>
+      <div class="field"><label>Fin</label><input type="date" id="pm-fin"></div>
+    </div>
+    <div class="field"><label>Segmento</label><select id="pm-seg"><option value="">Sin segmento específico</option>${(segmentos||[]).map(s=>`<option value="${s.id}">${s.nombre}</option>`).join('')}</select></div>
+    <div class="field"><label>Condiciones</label><input id="pm-cond" placeholder="Ej. Depósito mínimo S/ 100"></div>
+    <div class="field"><label>Restricciones</label><input id="pm-rest" placeholder="Ej. Una vez por cliente"></div>
+    <div class="alert alert-danger" id="pm-err" style="display:none;"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarPromo()">Publicar</button></div>`);
+}
+async function guardarPromo(){
+  const nombre=document.getElementById('pm-nom').value.trim();
+  const fecha_inicio=document.getElementById('pm-ini').value;
+  const fecha_fin=document.getElementById('pm-fin').value;
+  const segmento_id=document.getElementById('pm-seg').value||null;
+  const condiciones=document.getElementById('pm-cond').value;
+  const restricciones=document.getElementById('pm-rest').value;
+  const errEl=document.getElementById('pm-err');
+  if(!nombre||!fecha_inicio||!fecha_fin){ errEl.textContent='Nombre y fechas son obligatorios.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/promociones',{nombre,fecha_inicio,fecha_fin,segmento_id,condiciones,restricciones});
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  closeModal(); go('promociones');
+}
+
+/* ---- SUGERENCIAS (RU-18) ---- */
+async function viewSugerencias(){
+  const data = await API.get('/api/promociones/sugerir');
+  document.getElementById('content').innerHTML = `
+    <div class="view-header"><h1>Sugerencias automáticas</h1><p>Generadas según el segmento y comportamiento del cliente.</p></div>
+    ${(data&&data.length)?data.map(s=>`
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px;">
+        <div><div class="cell-strong" style="font-size:14px;">${s.nombre}</div>
+        <div style="font-size:12px;color:var(--text-faint);margin-top:3px;">Segmento: ${s.segmento||'General'} · hasta ${s.fecha_fin}</div></div>
+      </div>`).join(''):`<div class="empty-note">No hay sugerencias activas en este momento.</div>`}`;
+}
+
+/* ---- REPORTE INTERACCIONES (RU-14) ---- */
+async function viewRepInteracciones(){
+  const [data,segmentos]=await Promise.all([API.get('/api/comunicaciones'), API.get('/api/segmentos')]);
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Reporte de interacciones</h1><p>Filtrable por período, segmento y tipo.</p></div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="form-row" style="grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div class="field"><label>Segmento</label><select id="ri-seg"><option value="">Todos</option>${(segmentos||[]).map(s=>`<option value="${s.id}">${s.nombre}</option>`).join('')}</select></div>
+        <div class="field"><label>Canal</label><select id="ri-canal"><option value="">Todos</option><option>Correo</option><option>SMS</option><option>WhatsApp</option></select></div>
+      </div>
+      <div style="display:flex;gap:10px;"><button class="btn btn-gold" onclick="filtrarRepInteracciones()">Filtrar</button></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Tipo</th><th>Canal</th><th>Contenido</th><th>Origen</th><th>Fecha</th></tr></thead>
+    <tbody id="ri-tbody">${renderCommRows(data)}</tbody></table></div>`;
+}
+async function filtrarRepInteracciones(){ const canal=document.getElementById('ri-canal').value; const data=await API.get(`/api/comunicaciones?canal=${encodeURIComponent(canal)}`); document.getElementById('ri-tbody').innerHTML=renderCommRows(data); }
+
+/* ---- REPORTE EFECTIVIDAD (RU-15) ---- */
+async function viewRepEfectividad(){
+  const data = await API.get('/api/promociones/efectividad');
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Efectividad de promociones</h1><p>Indicadores de alcance e ingresos por promoción.</p></div>
+    <div class="table-wrap"><table><thead><tr><th>Promoción</th><th>Segmento</th><th>Alcance</th><th>Inicio</th><th>Fin</th><th>Estado</th></tr></thead><tbody>
+    ${(data||[]).map(p=>`<tr><td class="cell-strong">${p.nombre}</td><td>${p.segmento||'General'}</td><td>${p.alcance||0} clientes</td><td class="mono">${p.fecha_inicio}</td><td class="mono">${p.fecha_fin}</td><td>${estadoBadge(p.estado)}</td></tr>`).join()||'<tr><td colspan="6" class="empty-note">Sin datos.</td></tr>'}
+    </tbody></table></div>`;
+}
+
+/* ============================================================
+   VISTAS DEL CLIENTE (RU-19 a RU-23)
+   ============================================================ */
+
+/* ---- INICIO CLIENTE (RU-19) ---- */
+async function viewClienteInicio(){
+  const c = state.sesionCliente;
+  const promos = await API.get('/api/promociones/sugerir');
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Hola, ${(c.nombre_completo||c.nombre||'').split(' ')[0]}</h1><p>Resumen de tu cuenta en Atlantic City.</p></div>
+    <div class="grid grid-3" style="margin-bottom:18px;">
+      ${kpiCard('Saldo disponible', money(c.saldo), '', 'up', '#2e8b57', ICONS.card)}
+      ${kpiCard('Promociones vigentes', String((promos||[]).length), 'Para tu segmento', 'up', '#b8863b', ICONS.gift)}
+    </div>
+    <div class="grid grid-3" style="margin-bottom:18px;">
+      <button class="quick-tile" onclick="go('cli-apostar')">${ICONS.target}<div class="qt-label">Realizar apuesta</div><div class="qt-sub">RU‑20 · juegos disponibles</div></button>
+      <button class="quick-tile" onclick="go('cli-pagos')">${ICONS.card}<div class="qt-label">Depositar / Retirar</div><div class="qt-sub">RU‑21 · gestiona tu saldo</div></button>
+      <button class="quick-tile" onclick="go('cli-queja')">${ICONS.ticket}<div class="qt-label">Enviar una queja</div><div class="qt-sub">RU‑23 · genera un ticket</div></button>
+    </div>
+    ${(promos&&promos.length)?`<div class="card"><h3 style="margin:0 0 12px;font-size:15px;">Promociones para ti</h3>${promos.map(p=>`<div class="list-row"><span style="font-size:13px;">${p.nombre}</span><span class="mono" style="font-size:11px;color:var(--text-faint);">hasta ${p.fecha_fin}</span></div>`).join('')}</div>`
+    :`<div class="alert alert-warn">No hay promociones vigentes para tu perfil en este momento.</div>`}`;
+}
+
+/* ---- APOSTAR (RU-20) ---- */
+async function viewClienteApostar(){
+  const eventos = await API.get('/api/apuestas/eventos');
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Realizar apuesta</h1><p>Selecciona un juego disponible. Se valida tu saldo antes de confirmar.</p></div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+    ${(eventos||[]).map(e=>`
+      <div class="card event-card">
+        <div><div class="event-name">${e.nombre}</div><div class="event-meta">${e.tipo||''} · ${estadoBadge(e.estado)}</div></div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="event-cuota">${parseFloat(e.cuota).toFixed(2)}x</div>
+          ${e.estado==='habilitado'?`<button class="btn btn-gold" onclick="openModalApuesta(${e.id},${e.cuota},'${e.nombre.replace(/'/g,"\\'")}')">Apostar</button>`:`<button class="btn" disabled style="opacity:.5">Cerrado</button>`}
+        </div>
+      </div>`).join('')||'<div class="empty-note">No hay eventos disponibles.</div>'}
+    </div>`;
+}
+function openModalApuesta(id,cuota,nombre){
+  const saldo=parseFloat(state.sesionCliente?.saldo||0);
+  openModal(`
+    <div class="modal-head"><div><h3>${nombre}</h3><p class="modal-sub">RU‑20 · validación de saldo previa</p></div><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="alert alert-success" style="margin-bottom:16px;">Saldo disponible: <b>${money(saldo)}</b></div>
+    <div class="field"><label>Monto a apostar</label><input type="number" id="ap-monto" min="1" step="0.01" placeholder="0.00"></div>
+    <div class="alert alert-danger" id="ap-err" style="display:none;"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="confirmarApuesta(${id},${cuota})">Confirmar</button></div>`);
+}
+async function confirmarApuesta(evento_id,cuota){
+  const monto=parseFloat(document.getElementById('ap-monto').value||0);
+  const errEl=document.getElementById('ap-err');
+  if(!monto||monto<=0){ errEl.textContent='Ingresa un monto válido.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/apuestas',{evento_id,monto,cuota});
+  if(res.error){ errEl.innerHTML=`${res.error}${res.error.includes('Saldo')?` <button type="button" class="link-btn" style="color:inherit;font-weight:700;" onclick="closeModal();go('cli-pagos')">Depositar ahora</button>`:''}`;  errEl.style.display='flex'; return; }
+  state.sesionCliente.saldo=res.saldo;
+  actualizarSaldoChip(res.saldo);
+  closeModal();
+  document.getElementById('content').innerHTML=`<div class="alert alert-success" style="margin-bottom:18px;">Apuesta de ${money(monto)} registrada. Nuevo saldo: ${money(res.saldo)}</div>`+flowPrompt();
+}
+
+/* ---- DEPOSITAR / RETIRAR (RU-21) ---- */
+function viewClientePagos(){
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Depositar / Retirar</h1><p>Gestiona tu saldo con método de pago validado. Saldo actualizado en tiempo real.</p></div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dep',this)">Depositar</button>
+      <button class="tab-btn" onclick="switchTab('ret',this)">Retirar</button>
+    </div>
+    <div class="card" style="max-width:480px;">
+      <div class="tab-pane active" id="tab-dep">
+        <div class="field"><label>Monto</label><input type="number" id="dep-monto" min="1" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Método de pago</label><select id="dep-met"><option value="">Selecciona…</option><option>Tarjeta</option><option>Transferencia</option><option>Billetera digital</option></select></div>
+        <div class="alert alert-danger" id="dep-err" style="display:none;"></div>
+        <button class="btn btn-gold" style="width:100%;" onclick="confirmarDeposito()">Confirmar depósito</button>
+      </div>
+      <div class="tab-pane" id="tab-ret">
+        <div class="alert alert-success">Saldo disponible: <b>${money(state.sesionCliente?.saldo||0)}</b></div>
+        <div class="field"><label>Monto</label><input type="number" id="ret-monto" min="1" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label>Método de retiro</label><select id="ret-met"><option value="">Selecciona…</option><option>Transferencia</option><option>Billetera digital</option></select></div>
+        <div class="alert alert-danger" id="ret-err" style="display:none;"></div>
+        <button class="btn btn-gold" style="width:100%;" onclick="confirmarRetiro()">Confirmar retiro</button>
+      </div>
+    </div>`;
+}
+function switchTab(tab,el){ document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active')); el.classList.add('active'); document.getElementById('tab-'+tab).classList.add('active'); }
+async function confirmarDeposito(){
+  const monto=parseFloat(document.getElementById('dep-monto').value||0);
+  const metodo_pago=document.getElementById('dep-met').value;
+  const errEl=document.getElementById('dep-err');
+  if(!monto||monto<=0||!metodo_pago){ errEl.textContent='Monto y método son obligatorios.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/pagos',{tipo:'deposito',monto,metodo_pago});
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  state.sesionCliente.saldo=res.saldo; actualizarSaldoChip(res.saldo);
+  document.getElementById('content').innerHTML=`<div class="alert alert-success" style="margin-bottom:18px;">Depósito de ${money(monto)} confirmado. Nuevo saldo: ${money(res.saldo)}</div>`+flowPrompt();
+}
+async function confirmarRetiro(){
+  const monto=parseFloat(document.getElementById('ret-monto').value||0);
+  const metodo_pago=document.getElementById('ret-met').value;
+  const errEl=document.getElementById('ret-err');
+  if(!monto||monto<=0||!metodo_pago){ errEl.textContent='Monto y método son obligatorios.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/pagos',{tipo:'retiro',monto,metodo_pago});
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  state.sesionCliente.saldo=res.saldo; actualizarSaldoChip(res.saldo);
+  document.getElementById('content').innerHTML=`<div class="alert alert-success" style="margin-bottom:18px;">Retiro de ${money(monto)} confirmado. Nuevo saldo: ${money(res.saldo)}</div>`+flowPrompt();
+}
+
+/* ---- HISTORIAL Y PROMOCIONES (RU-22) ---- */
+async function viewClienteHistorial(){
+  const [apuestas,promos]=await Promise.all([API.get('/api/apuestas/historial'), API.get('/api/promociones/sugerir')]);
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Historial y promociones</h1><p>Tus apuestas y las promociones vigentes para tu perfil.</p></div>
+    <div class="two-col">
+      <div>
+        <h3 style="margin:0 0 12px;font-size:15px;">Historial de apuestas</h3>
+        ${(apuestas&&apuestas.length)?`<div class="table-wrap"><table><thead><tr><th>Evento</th><th>Monto</th><th>Cuota</th><th>Fecha</th><th>Resultado</th></tr></thead><tbody>
+        ${apuestas.map(a=>`<tr><td class="cell-strong">${a.evento}</td><td class="mono">${money(a.monto)}</td><td class="mono">${a.cuota}x</td><td class="mono">${fmtFec(a.fecha_apuesta)}</td><td>${estadoBadge(a.resultado)}</td></tr>`).join('')}
+        </tbody></table></div>`:`<div class="empty-note">Sin apuestas registradas.</div>`}
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:15px;">Promociones vigentes</h3>
+        ${(promos&&promos.length)?promos.map(p=>`<div class="list-row"><span style="font-size:13px;">${p.nombre}</span><span class="mono" style="font-size:11px;color:var(--text-faint);">hasta ${p.fecha_fin}</span></div>`).join():`<span style="font-size:12.5px;color:var(--text-faint);">No hay promociones activas.</span>`}
+      </div>
+    </div>`;
+}
+
+/* ---- ENVIAR QUEJA (RU-23) ---- */
+function viewClienteQueja(){
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Enviar una queja</h1><p>Se generará automáticamente un ticket vinculado a tu perfil.</p></div>
+    <div class="card" style="max-width:560px;">
+      <div class="field"><label>Asunto</label><input id="qj-asunto" placeholder="Motivo de la queja"></div>
+      <div class="field"><label>Descripción</label><input id="qj-desc" placeholder="Detalla el problema"></div>
+      <div class="alert alert-danger" id="qj-err" style="display:none;"></div>
+      <button class="btn btn-gold" style="width:100%;" onclick="enviarQueja()">Enviar queja</button>
+    </div>`;
+}
+async function enviarQueja(){
+  const asunto=document.getElementById('qj-asunto').value.trim();
+  const descripcion=document.getElementById('qj-desc').value.trim();
+  const errEl=document.getElementById('qj-err');
+  if(!asunto||!descripcion){ errEl.textContent='Asunto y descripción son obligatorios.'; errEl.style.display='flex'; return; }
+  const res=await API.post('/api/tickets',{asunto,descripcion});
+  if(res.error){ errEl.textContent=res.error; errEl.style.display='flex'; return; }
+  document.getElementById('content').innerHTML=`
+    <div class="view-header"><h1>Enviar una queja</h1></div>
+    <div class="alert alert-success" style="max-width:560px;">Queja registrada. Ticket número: <b class="mono">#${res.id}</b></div>`+flowPrompt();
+}
+
+/* ============================================================
+   ROUTER
+   ============================================================ */
+const VIEWS = {
+  dashboard:         { title:'Dashboard KPIs',          rf:'RU-08', render: viewDashboard },
+  usuarios:          { title:'Usuarios internos',        rf:'RU-02', render: viewUsuarios },
+  clientes:          { title:'Perfiles de clientes',     rf:'RU-03 / RU-04', render: viewClientes },
+  comunicaciones:    { title:'Comunicaciones',           rf:'RU-06', render: viewComunicaciones },
+  tickets:           { title:'Quejas y tickets',         rf:'RU-07 / RU-10', render: viewTickets },
+  automatizaciones:  { title:'Automatizaciones',         rf:'RU-09', render: viewAutomatizaciones },
+  pagos:             { title:'Pagos y transacciones',    rf:'RU-16', render: viewPagos },
+  segmentos:         { title:'Segmentación',             rf:'RU-11 / RU-17', render: viewSegmentos },
+  promociones:       { title:'Promociones',              rf:'RU-12 / RU-13', render: viewPromociones },
+  sugerencias:       { title:'Sugerencias automáticas',  rf:'RU-18', render: viewSugerencias },
+  'rep-interacciones':{ title:'Reporte de interacciones',rf:'RU-14', render: viewRepInteracciones },
+  'rep-efectividad': { title:'Efectividad de promos',    rf:'RU-15', render: viewRepEfectividad },
+  'cli-inicio':      { title:'Mi cuenta',                rf:'RU-19', render: viewClienteInicio },
+  'cli-apostar':     { title:'Apostar',                  rf:'RU-20', render: viewClienteApostar },
+  'cli-pagos':       { title:'Depositar / Retirar',      rf:'RU-21', render: viewClientePagos },
+  'cli-historial':   { title:'Historial y promociones',  rf:'RU-22', render: viewClienteHistorial },
+  'cli-queja':       { title:'Enviar queja',             rf:'RU-23', render: viewClienteQueja },
+};
+
+async function go(name){
+  state.activeView = name;
+  const v = VIEWS[name];
+  document.getElementById('topbar-title').innerHTML = v.title + `<span class="rf">${v.rf}</span>`;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.view === name));
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+  await v.render();
+}
+
+function openModal(html){ document.getElementById('modal-body').innerHTML=html; document.getElementById('modal-backdrop').classList.add('open'); }
+function closeModal(){ document.getElementById('modal-backdrop').classList.remove('open'); }
+document.getElementById('modal-backdrop').addEventListener('click', e=>{ if(e.target.id==='modal-backdrop') closeModal(); });
+
+/* Verificar sesión al cargar la página */
+(async () => {
+  const res = await API.get('/api/auth/sesion');
+  if (res.autenticado) {
+    // Reconstruir sesión activa (recarga de página)
+    if (res.tipo === 'cliente') {
+      const perfil = await API.get(`/api/clientes/${res.usuario.id}`);
+      state.sesionCliente = perfil;
+      document.getElementById('ua-name').textContent = perfil.nombre_completo;
+      document.getElementById('ua-role').textContent = 'cliente';
+      document.getElementById('ua-init').textContent = perfil.nombre_completo.charAt(0).toUpperCase();
+      document.body.classList.add('role-cliente');
+      actualizarSaldoChip(perfil.saldo);
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'block';
+      go('cli-inicio');
+    } else {
+      document.getElementById('ua-name').textContent = res.usuario.nombre;
+      document.getElementById('ua-role').textContent = res.usuario.rol;
+      document.getElementById('ua-init').textContent = res.usuario.nombre.charAt(0).toUpperCase();
+      document.body.classList.toggle('hidden-role-empleado', res.tipo === 'empleado');
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-shell').style.display = 'block';
+      go(res.tipo === 'empleado' ? 'clientes' : 'dashboard');
+    }
+  }
+})();
+</script>
+</body>
+</html>
